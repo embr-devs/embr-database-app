@@ -19,6 +19,20 @@ router.get('/', async (req, res) => {
   }
 });
 
+router.get('/processing/count', async (req, res) => {
+  try {
+    const pool = getPool();
+    const result = await pool.query(
+      "SELECT COUNT(*)::int AS count FROM orders WHERE status = 'processing'"
+    );
+    const count = result.rows[0].count;
+    console.log(`Processing orders count: ${count}`);
+    res.json({ status: 'processing', count });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const order = await getOrderById(req.params.id);
